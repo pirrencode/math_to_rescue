@@ -1,0 +1,46 @@
+name: Math-based Code Quality Check
+
+on:
+  push:
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - '.github/workflows/math_quality_check.yml'
+  pull_request:
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+  workflow_dispatch:  # Allow manual trigger from GitHub UI
+
+jobs:
+  math-quality:
+    name: Math Quality & Use-case Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: |
+          python -m py_compile app.py
+          python -m py_compile scripts/math_quality_check.py
+          find use_cases -name "*.py" -exec python -m py_compile {} \;
+
+      - name: Run math-based quality checks
+        run: python scripts/math_quality_check.py
+
+      - name: Summary
+        if: always()
+        run: echo "Math quality check workflow completed."
