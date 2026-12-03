@@ -1,9 +1,6 @@
 """
 Sample application demonstrating functions that can be profiled,
 analyzed for performance, and quality-checked with mathematical methods.
-
-Contains both efficient and intentionally less-efficient implementations
-so the math-based quality checks can detect differences.
 """
 
 import time
